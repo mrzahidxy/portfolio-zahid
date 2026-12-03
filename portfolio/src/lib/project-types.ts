@@ -10,6 +10,7 @@ export interface Project {
   githubLink: string;
   liveLink?: string;
   img?: string;
+  imgPublicId?: string;
   isArchived: boolean;
   createdAt?: string;
   updatedAt?: string;

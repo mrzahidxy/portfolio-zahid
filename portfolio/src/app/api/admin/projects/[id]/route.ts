@@ -3,6 +3,7 @@ import { createLogger } from "@/lib/logger";
 import dbConnect from "@/lib/dbConnect";
 import Project from "@/models/Project";
 import {
+  deleteProjectImageAsset,
   findProjectByIdOrSlug,
   projectDataFromPayload,
   projectPayloadSchema,
@@ -118,6 +119,14 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     const deletedProject = await Project.deleteOne({ _id: existing._id });
     if (!deletedProject.deletedCount) {
       return NextResponse.json({ success: false, error: "Project not found." }, { status: 404 });
+    }
+
+    if (existing.imgPublicId) {
+      try {
+        await deleteProjectImageAsset(existing.imgPublicId);
+      } catch (error) {
+        log.error("Project was deleted, but its Cloudinary image cleanup failed.", error);
+      }
     }
 
     return NextResponse.json(

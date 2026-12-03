@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createLogger } from "@/lib/logger";
 import dbConnect from "@/lib/dbConnect";
-import { findProjectByIdOrSlug, uploadProjectImage } from "@/lib/project-admin";
+import { deleteProjectImageAsset, findProjectByIdOrSlug, uploadProjectImage } from "@/lib/project-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +11,7 @@ export async function POST(
   req: Request,
   { params }: { params: { id: string } }
 ) {
+  let uploadedPublicId: string | undefined;
   try {
     const connection = await dbConnect();
     if (!connection) {
@@ -45,12 +46,30 @@ export async function POST(
         { status: 400 }
       );
     }
+    uploadedPublicId = upload.publicId;
 
+    const previousPublicId = project.imgPublicId;
     project.img = upload.imageUrl;
+    project.imgPublicId = upload.publicId;
     await project.save();
+    uploadedPublicId = undefined;
+    if (previousPublicId && previousPublicId !== upload.publicId) {
+      try {
+        await deleteProjectImageAsset(previousPublicId);
+      } catch (error) {
+        log.error("Failed to remove replaced Cloudinary project image.", error);
+      }
+    }
 
     return NextResponse.json({ success: true, data: project }, { status: 200 });
   } catch (error) {
+    if (uploadedPublicId) {
+      try {
+        await deleteProjectImageAsset(uploadedPublicId);
+      } catch (cleanupError) {
+        log.error("Failed to clean up image after project update failed.", cleanupError);
+      }
+    }
     log.error("Failed to upload project image.", error);
     return NextResponse.json(
       { success: false, error: "Error uploading project image." },

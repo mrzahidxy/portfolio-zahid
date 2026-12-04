@@ -64,7 +64,7 @@ export default function OSProjectsContent({ projects }: OSProjectsContentProps) 
                     aria-label={`Open ${project.title} GitHub`}
                     className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-indigo-600 group-hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-950 dark:hover:text-indigo-300 dark:group-hover:text-slate-200"
                   >
-                    <FontAwesomeIcon icon={faGithub} />
+                    <FontAwesomeIcon icon={faGithub} className="" />
                   </Link>
                 )}
                 {project.liveLink && (
@@ -75,7 +75,7 @@ export default function OSProjectsContent({ projects }: OSProjectsContentProps) 
                     aria-label={`Open ${project.title}`}
                     className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-indigo-600 group-hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-950 dark:hover:text-indigo-300 dark:group-hover:text-slate-200"
                   >
-                    <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                    <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="" />
                   </Link>
                 )}
               </div>

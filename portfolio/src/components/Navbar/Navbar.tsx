@@ -181,7 +181,10 @@ const Navbar: React.FC = () => {
                   aria-label={isDrawerOpen ? "Close navigation menu" : "Open navigation menu"}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition duration-200 hover:border-slate-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200/70 lg:hidden dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-900 dark:focus-visible:ring-sky-900"
                 >
-                  <FontAwesomeIcon icon={isDrawerOpen ? faXmark : faBars} />
+                  <FontAwesomeIcon
+                    icon={isDrawerOpen ? faXmark : faBars}
+                    className=""
+                  />
                 </button>
               </div>
               </div>

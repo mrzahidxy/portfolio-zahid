@@ -8,11 +8,10 @@ const log = createLogger({ context: "api/admin/projects/[id]/archive" });
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = params;
-
   try {
+    const { id } = await params;
     const connection = await dbConnect();
     if (!connection) {
       return NextResponse.json(

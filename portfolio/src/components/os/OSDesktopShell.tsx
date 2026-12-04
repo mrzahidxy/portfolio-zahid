@@ -221,7 +221,7 @@ export default function OSDesktopShell({ children }: { children: ReactNode }) {
               }}
               className="hidden items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-slate-800 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 dark:text-slate-100 dark:hover:bg-white/10 sm:flex"
             >
-              <FontAwesomeIcon icon={faHouse} />
+              <FontAwesomeIcon icon={faHouse} className="" />
               <span>Zahid OS</span>
             </button>
             <nav
@@ -248,7 +248,7 @@ export default function OSDesktopShell({ children }: { children: ReactNode }) {
                         "-translate-y-1 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-300 dark:bg-indigo-950/50 dark:text-indigo-200",
                     )}
                   >
-                    <FontAwesomeIcon icon={item.icon} />
+                    <FontAwesomeIcon icon={item.icon} className="" />
                     {isActive && (
                       <span
                         className="absolute -bottom-1 h-1 w-5 rounded-full bg-indigo-600 dark:bg-indigo-300"
@@ -274,7 +274,7 @@ export default function OSDesktopShell({ children }: { children: ReactNode }) {
                       "-translate-y-1 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-300 dark:bg-indigo-950/50 dark:text-indigo-200",
                   )}
                 >
-                  <FontAwesomeIcon icon={faRobot} />
+                  <FontAwesomeIcon icon={faRobot} className="" />
                   {isChatbotOpen && (
                     <span
                       className="absolute -bottom-1 h-1 w-5 rounded-full bg-indigo-600 dark:bg-indigo-300"
@@ -293,7 +293,7 @@ export default function OSDesktopShell({ children }: { children: ReactNode }) {
                 title={isDarkMode ? "Light mode" : "Dark mode"}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200/80 bg-white/[0.85] text-slate-800 shadow-sm transition hover:-translate-y-1 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-200"
               >
-                <FontAwesomeIcon icon={isDarkMode ? faSun : faMoon} />
+                <FontAwesomeIcon icon={isDarkMode ? faSun : faMoon} className="" />
               </button>
             </div>
           </div>

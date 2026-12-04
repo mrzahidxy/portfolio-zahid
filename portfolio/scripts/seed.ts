@@ -95,8 +95,8 @@ export function getSeedConfig(): SeedConfig {
       "MONGODB_URI is missing. Set it in .env.local or .env."
     ),
     passKey: getRequiredEnv(
-      process.env.NEXT_PUBLIC_PASS_SEC || process.env.PASS_SEC || "",
-      "PASS_SEC (or NEXT_PUBLIC_PASS_SEC) is missing for password encryption."
+      process.env.PASS_SEC || "",
+      "PASS_SEC is missing for password encryption."
     ),
     adminEmail: getRequiredEnv(
       process.env.SEED_ADMIN_EMAIL || process.env.ADMIN_EMAIL || "",

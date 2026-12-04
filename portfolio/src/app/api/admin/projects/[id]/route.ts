@@ -3,6 +3,7 @@ import { createLogger } from "@/lib/logger";
 import dbConnect from "@/lib/dbConnect";
 import Project from "@/models/Project";
 import {
+  deleteProjectImageAsset,
   findProjectByIdOrSlug,
   projectDataFromPayload,
   projectPayloadSchema,
@@ -12,9 +13,9 @@ export const dynamic = "force-dynamic";
 const log = createLogger({ context: "api/admin/projects/[id]" });
 
 // GET: Fetch a project by ID
-export async function GET(req: Request, { params }: { params: { id: string } }) {
-  const { id } = params;
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const connection = await dbConnect();
     if (!connection) {
       return NextResponse.json(
@@ -38,9 +39,9 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 }
 
 // PATCH: Update a project by ID
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const { id } = params;
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const connection = await dbConnect();
     if (!connection) {
       return NextResponse.json(
@@ -99,9 +100,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 export const PUT = PATCH;
 
 // DELETE: Remove a project by ID
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-  const { id } = params;
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const connection = await dbConnect();
     if (!connection) {
       return NextResponse.json(
@@ -118,6 +119,14 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     const deletedProject = await Project.deleteOne({ _id: existing._id });
     if (!deletedProject.deletedCount) {
       return NextResponse.json({ success: false, error: "Project not found." }, { status: 404 });
+    }
+
+    if (existing.imgPublicId) {
+      try {
+        await deleteProjectImageAsset(existing.imgPublicId);
+      } catch (error) {
+        log.error("Project was deleted, but its Cloudinary image cleanup failed.", error);
+      }
     }
 
     return NextResponse.json(

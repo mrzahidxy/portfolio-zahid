@@ -6,6 +6,7 @@ import {
   projectDataFromPayload,
   projectPayloadSchema,
   uploadProjectImage,
+  deleteProjectImageAsset,
 } from "@/lib/project-admin";
 
 export const runtime = "nodejs";
@@ -34,6 +35,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  let uploadedPublicId: string | undefined;
   try {
     const connection = await dbConnect();
     if (!connection) {
@@ -78,6 +80,8 @@ export async function POST(req: NextRequest) {
         );
       }
       newProject.img = upload.imageUrl;
+      newProject.imgPublicId = upload.publicId;
+      uploadedPublicId = upload.publicId;
     }
 
     const project = await Project.create(newProject);
@@ -88,9 +92,17 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       );
     }
+    uploadedPublicId = undefined;
 
     return NextResponse.json({ success: true, data: project }, { status: 201 });
   } catch (error) {
+    if (uploadedPublicId) {
+      try {
+        await deleteProjectImageAsset(uploadedPublicId);
+      } catch (cleanupError) {
+        log.error("Failed to clean up image after project creation failed.", cleanupError);
+      }
+    }
     log.error("Failed to create project.", error);
     return NextResponse.json(
       { success: false, error: "Error creating project." },

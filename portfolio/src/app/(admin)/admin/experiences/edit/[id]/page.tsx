@@ -1,11 +1,10 @@
-"use client";
-
 import ExperienceForm from "../../ExperienceForm";
 
-export default function EditExperiencePage({
+export default async function EditExperiencePage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  return <ExperienceForm id={params.id} />;
+  const { id } = await params;
+  return <ExperienceForm id={id} />;
 }

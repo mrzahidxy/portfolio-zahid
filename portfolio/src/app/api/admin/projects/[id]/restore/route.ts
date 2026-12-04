@@ -8,9 +8,10 @@ const log = createLogger({ context: "api/admin/projects/[id]/restore" });
 
 export async function PATCH(
   _req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const connection = await dbConnect();
     if (!connection) {
       return NextResponse.json(
@@ -19,7 +20,7 @@ export async function PATCH(
       );
     }
 
-    const project = await findProjectByIdOrSlug(params.id);
+    const project = await findProjectByIdOrSlug(id);
 
     if (!project) {
       return NextResponse.json(

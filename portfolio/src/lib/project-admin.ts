@@ -1,7 +1,8 @@
 import { z } from "zod";
 import Project from "@/models/Project";
-import { uploadToCloudinary } from "@/helper/common-method";
 import type { ProjectPayload } from "@/lib/project-types";
+import cloudinary from "@/lib/cloudinary";
+import { Readable } from "node:stream";
 
 export const projectPayloadSchema = z.object({
   title: z.string().trim().min(1, "Title is required"),
@@ -20,6 +21,7 @@ const allowedImageTypes = new Set([
   "image/webp",
   "image/gif",
 ]);
+const MAX_PROJECT_IMAGE_SIZE = 10 * 1024 * 1024;
 
 export const createSlug = (title: string) =>
   title
@@ -47,23 +49,57 @@ export const projectDataFromPayload = (payload: ProjectPayload) => ({
 });
 
 export const isValidImageFile = (file: File) =>
-  Boolean(file.name && file.size > 0 && allowedImageTypes.has(file.type));
+  Boolean(
+    file.name && file.size > 0 && file.size <= MAX_PROJECT_IMAGE_SIZE &&
+    allowedImageTypes.has(file.type)
+  );
+
+const matchesImageType = (buffer: Buffer, mimeType: string) => {
+  if (mimeType === "image/jpeg") return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (mimeType === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (mimeType === "image/gif") return ["GIF87a", "GIF89a"].includes(buffer.subarray(0, 6).toString("ascii"));
+  if (mimeType === "image/webp") return buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP";
+  return false;
+};
+
+const uploadImageBuffer = (buffer: Buffer, fileName: string) =>
+  new Promise<import("cloudinary").UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({
+      invalidate: true,
+      resource_type: "image",
+      filename_override: fileName,
+      folder: "portfolio-images",
+      use_filename: true,
+      unique_filename: true,
+    }, (error, result) => {
+      if (error || !result) reject(error ?? new Error("Cloudinary returned no upload result."));
+      else resolve(result);
+    });
+    Readable.from(buffer).pipe(stream);
+  });
 
 export const uploadProjectImage = async (file: File) => {
   if (!isValidImageFile(file)) {
-    return { success: false as const, error: "Unsupported image file type." };
+    return { success: false as const, error: "Image must be JPEG, PNG, WebP, or GIF and no larger than 10 MB." };
   }
 
-  const fileBuffer = await file.arrayBuffer();
-  const base64Data = Buffer.from(fileBuffer).toString("base64");
-  const fileUri = `data:${file.type};base64,${base64Data}`;
-  const uploadRes = await uploadToCloudinary(fileUri, file.name);
-
-  if (!uploadRes.success) {
-    return { success: false as const, error: "Image upload failed." };
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!matchesImageType(buffer, file.type)) {
+    return { success: false as const, error: "The uploaded file contents do not match its image type." };
   }
 
-  return { success: true as const, imageUrl: uploadRes.result.secure_url };
+  try {
+    const result = await uploadImageBuffer(buffer, file.name);
+    return { success: true as const, imageUrl: result.secure_url, publicId: result.public_id };
+  } catch (error) {
+    console.error("Cloudinary project image upload failed:", error);
+    return { success: false as const, error: "Image upload failed. Please try again." };
+  }
+};
+
+export const deleteProjectImageAsset = async (publicId?: string) => {
+  if (!publicId) return;
+  await cloudinary.uploader.destroy(publicId, { resource_type: "image", invalidate: true });
 };
 
 export const findProjectByIdOrSlug = async (idOrSlug: string) => {

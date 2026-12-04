@@ -1,10 +1,11 @@
-"use client";
 import ProjectForm from "../../ProjectForm";
 
-function UpdateProject({ params }: { params: { slug: string } }) {
+async function UpdateProject({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+
   return (
     <div>
-      <ProjectForm slug={params?.slug} />
+      <ProjectForm slug={slug} />
     </div>
   );
 }

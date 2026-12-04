@@ -9,10 +9,11 @@ const log = createLogger({ context: "api/admin/projects/[id]/image" });
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   let uploadedPublicId: string | undefined;
   try {
+    const { id } = await params;
     const connection = await dbConnect();
     if (!connection) {
       return NextResponse.json(
@@ -31,7 +32,7 @@ export async function POST(
       );
     }
 
-    const project = await findProjectByIdOrSlug(params.id);
+    const project = await findProjectByIdOrSlug(id);
     if (!project) {
       return NextResponse.json(
         { success: false, error: "Project not found." },

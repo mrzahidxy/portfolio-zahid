@@ -13,10 +13,11 @@ const log = createLogger({ context: "api/admin/experiences/[id]" });
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const experience = await getAdminExperienceById(params.id);
+    const { id } = await params;
+    const experience = await getAdminExperienceById(id);
 
     if (!experience) {
       return NextResponse.json(
@@ -37,9 +38,10 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const body = await req.json();
     const parsed = adminExperienceSchema.safeParse(body);
 
@@ -54,7 +56,7 @@ export async function PUT(
       );
     }
 
-    const experience = await updateAdminExperience(params.id, parsed.data);
+    const experience = await updateAdminExperience(id, parsed.data);
 
     if (!experience) {
       return NextResponse.json(
@@ -79,10 +81,11 @@ export async function PUT(
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const deleted = await deleteAdminExperience(params.id);
+    const { id } = await params;
+    const deleted = await deleteAdminExperience(id);
 
     if (!deleted) {
       return NextResponse.json(

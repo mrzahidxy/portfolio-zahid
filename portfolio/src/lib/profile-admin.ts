@@ -3,19 +3,19 @@ import { z } from "zod";
 const requiredText = (label: string) =>
   z.string().trim().min(1, `${label} is required`);
 
-const optionalHttpUrl = (label: string) =>
+const optionalHttpUrl = (label: string, allowedLocalPath?: string) =>
   z
     .string()
     .trim()
     .refine((value) => {
-      if (value === "") return true;
+      if (value === "" || value === allowedLocalPath) return true;
       try {
         const protocol = new URL(value).protocol;
         return protocol === "http:" || protocol === "https:";
       } catch {
         return false;
       }
-    }, `${label} must be an HTTP or HTTPS URL`)
+    }, `${label} must be an HTTP or HTTPS URL${allowedLocalPath ? ` or ${allowedLocalPath}` : ""}`)
     .optional()
     .default("");
 
@@ -26,6 +26,7 @@ export const adminProfileSchema = z.object({
   introAvailabilityAvailable: requiredText("Available status text"),
   introAvailabilityUnavailable: requiredText("Unavailable status text"),
   introHeadline: requiredText("Hero headline"),
+  introImageUrl: optionalHttpUrl("Hero image URL"),
   introHighlights: z
     .array(requiredText("Hero highlight"))
     .min(1, "Add at least one hero highlight"),
@@ -33,6 +34,7 @@ export const adminProfileSchema = z.object({
     .array(requiredText("About paragraph"))
     .min(1, "Add at least one about paragraph"),
   aboutHeading: requiredText("About heading"),
+  aboutPhotoUrl: optionalHttpUrl("Profile photo URL", "/image/zahid.png").optional(),
   aboutIntro: requiredText("About intro"),
   aboutBasedInLabel: requiredText("Based in label"),
   aboutSkillsHeading: requiredText("Skills heading"),
@@ -71,9 +73,11 @@ export const defaultAdminProfilePayload: AdminProfilePayload = {
   introAvailabilityAvailable: "",
   introAvailabilityUnavailable: "",
   introHeadline: "",
+  introImageUrl: "",
   introHighlights: [],
   aboutParagraphs: [],
   aboutHeading: "",
+  aboutPhotoUrl: "",
   aboutIntro: "",
   aboutBasedInLabel: "",
   aboutSkillsHeading: "",
@@ -111,9 +115,11 @@ export const defaultAdminProfileFormValues: AdminProfileFormValues = {
   introAvailabilityAvailable: "",
   introAvailabilityUnavailable: "",
   introHeadline: "",
+  introImageUrl: "",
   introHighlightsText: "",
   aboutParagraphsText: "",
   aboutHeading: "",
+  aboutPhotoUrl: "",
   aboutIntro: "",
   aboutBasedInLabel: "",
   aboutSkillsHeading: "",
@@ -157,6 +163,7 @@ export const toAdminProfileFormValues = (
   value: AdminProfilePayload
 ): AdminProfileFormValues => ({
   ...value,
+  aboutPhotoUrl: value.aboutPhotoUrl ?? "",
   aboutParagraphsText: aboutParagraphsToText(value.aboutParagraphs),
   introHighlightsText: introHighlightsToText(value.introHighlights),
 });

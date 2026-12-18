@@ -32,9 +32,11 @@ const mapErrors = (errors?: Record<string, string[] | undefined>): FieldErrors =
   introAvailabilityAvailable: errors?.introAvailabilityAvailable?.[0],
   introAvailabilityUnavailable: errors?.introAvailabilityUnavailable?.[0],
   introHeadline: errors?.introHeadline?.[0],
+  introImageUrl: errors?.introImageUrl?.[0],
   introHighlightsText: errors?.introHighlights?.[0],
   aboutParagraphsText: errors?.aboutParagraphs?.[0],
   aboutHeading: errors?.aboutHeading?.[0],
+  aboutPhotoUrl: errors?.aboutPhotoUrl?.[0],
   aboutIntro: errors?.aboutIntro?.[0],
   aboutBasedInLabel: errors?.aboutBasedInLabel?.[0],
   aboutSkillsHeading: errors?.aboutSkillsHeading?.[0],
@@ -307,6 +309,14 @@ export default function ProfileForm() {
               className="md:col-span-2"
               rows={3}
             />
+            <Field
+              label="Hero Image URL"
+              name="introImageUrl"
+              value={formData.introImageUrl}
+              onChange={handleChange}
+              error={errors.introImageUrl}
+              className="md:col-span-2"
+            />
             <TextareaField
               label="Hero Highlights"
               name="introHighlightsText"
@@ -338,6 +348,16 @@ export default function ProfileForm() {
               onChange={handleChange}
               error={errors.aboutHeading}
             />
+            <Field
+              label="Profile Photo URL (optional)"
+              name="aboutPhotoUrl"
+              value={formData.aboutPhotoUrl ?? ""}
+              onChange={handleChange}
+              error={errors.aboutPhotoUrl}
+            />
+            <p className="-mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Enter a direct image URL, keep /image/zahid.png for the existing portrait, or clear the field to hide the photo.
+            </p>
             <TextareaField
               label="About Intro"
               name="aboutIntro"

@@ -9,11 +9,11 @@ export default function PortfolioFooter() {
   const name = profile.personal_details.name.trim();
 
   return (
-    <footer className="border-t border-slate-200/70 bg-white/80 px-4 py-6 text-sm text-slate-500 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/80 dark:text-slate-400 md:px-6">
-      <div className="container flex max-w-6xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+    <footer className="px-5 py-4 text-xs md:px-8">
+      <div className="mx-auto flex max-w-[68rem] items-center justify-between gap-3">
         <p>
           © {currentYear}
-          {name ? ` ${name}.` : "."} All rights reserved.
+          {name && ` ${name}`}
         </p>
         <Link
           href="/os"

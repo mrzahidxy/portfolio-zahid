@@ -17,12 +17,14 @@ export interface ProfileIntroContent {
   availability_available: string;
   availability_unavailable: string;
   headline: string;
+  image_url?: string;
   primary_cta_label: string;
   secondary_cta_label: string;
   highlights: string[];
 }
 
 export interface ProfileAboutContent {
+  photo_url?: string;
   eyebrow_label: string;
   heading: string;
   intro: string;

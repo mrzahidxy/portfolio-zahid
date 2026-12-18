@@ -118,29 +118,6 @@ html.dark .smooth-scrollbar::-webkit-scrollbar-thumb {
   }
 }
 
-@keyframes fadeUpIn {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.hero-entrance {
-  animation: fadeUpIn 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-entrance-delay-1 {
-  animation-delay: 90ms;
-}
-
-.hero-entrance-delay-2 {
-  animation-delay: 180ms;
-}
-
 @keyframes chatbotPop {
   0% {
     opacity: 0;
@@ -150,25 +127,6 @@ html.dark .smooth-scrollbar::-webkit-scrollbar-thumb {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
-}
-
-.hero-grid {
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 78px 78px;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 4%,
-    rgba(0, 0, 0, 0.75) 28%,
-    transparent 92%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 4%,
-    rgba(0, 0, 0, 0.75) 28%,
-    transparent 92%
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ export default function HomeAboutSection() {
 
   const hasAbout = Boolean(
     profile.content.about.heading ||
+      profile.content.about.photo_url ||
       profile.personal_details.about_paragraphs.length ||
       Object.keys(profile.preferences.tech_stack).length
   );

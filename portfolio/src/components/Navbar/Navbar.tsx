@@ -22,7 +22,7 @@ const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>("");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const name = profile.personal_details.name;
-  const title = profile.personal_details.title;
+  const initial = name.trim().split(/\s+/).at(-2)?.[0] ?? name.trim()[0];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -135,20 +135,14 @@ const Navbar: React.FC = () => {
 
   return (
     <div className="relative">
-      <nav className="fixed inset-x-0 top-0 z-50 pt-3 text-slate-900 transition-colors duration-300 dark:text-white">
-        <div className="container max-w-6xl px-4 md:px-6">
+      <nav className="fixed inset-x-0 top-0 z-50 bg-[#faf9f5]/95 text-[#101731] backdrop-blur dark:bg-[#080f16]/95 dark:text-white">
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
           <div className="relative overflow-visible">
-            <div className="overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)] transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950">
-              <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:gap-4 sm:px-5 md:py-3">
-              <a href="#intro" className="min-w-0 shrink transition-opacity hover:opacity-90" onClick={closeDrawer}>
-                <div className="flex flex-col space-y-0.5">
-                  <span className="truncate text-[14px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-[15px]">
-                    {name}
-                  </span>
-                  <span className="truncate text-[11px] text-slate-500 dark:text-slate-400 sm:text-[12px]">
-                    {title}
-                  </span>
-                </div>
+            <div className="border-b border-slate-300 dark:border-slate-700">
+              <div className="flex items-center justify-between gap-3 py-2.5 sm:gap-4 md:py-3">
+              <a href="#intro" className="flex min-w-0 items-center gap-3" onClick={closeDrawer}>
+                {initial && <span aria-hidden="true" className="border-r border-slate-300 pr-3 text-2xl font-black italic text-blue-700 dark:border-slate-700 dark:text-cyan-400">{initial.toUpperCase()}</span>}
+                <span className="truncate font-bold tracking-tight sm:text-lg">{name}</span>
               </a>
 
               <ul className="hidden shrink-0 items-center gap-1 lg:flex">
@@ -165,7 +159,7 @@ const Navbar: React.FC = () => {
 
               <div className="flex shrink-0 items-center gap-2">
                 {profile.personal_details.links.resume && (
-                  <a href={profile.personal_details.links.resume} target="_blank" rel="noreferrer" className="hidden h-9 items-center rounded-full bg-slate-950 px-3 text-xs font-semibold text-white transition hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300 lg:inline-flex">
+                  <a href={profile.personal_details.links.resume} target="_blank" rel="noreferrer" className="hidden h-9 items-center rounded-lg border border-current px-3 text-xs font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 lg:inline-flex">
                     View Résumé
                   </a>
                 )}
@@ -191,7 +185,7 @@ const Navbar: React.FC = () => {
             </div>
 
             <div
-              className={`lg:hidden ${isDrawerOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+              className={`lg:hidden ${isDrawerOpen ? "pointer-events-auto" : "invisible pointer-events-none"}`}
               aria-hidden={!isDrawerOpen}
             >
               <div

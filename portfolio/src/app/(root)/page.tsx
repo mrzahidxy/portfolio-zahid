@@ -10,16 +10,16 @@ import Projects from "@/components/Projects";
 
 export default function Home() {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-50">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#faf9f5] text-[#101731] dark:bg-[#080f16] dark:text-slate-50">
       <Navbar />
-      <div>
+      <main>
         <HomeProfileSections />
-        <HomeAboutSection />
-        <Experience />
         <Projects />
+        <Experience />
+        <HomeAboutSection />
         <MediumWritingSection />
         <HomeContactSection />
-      </div>
+      </main>
       <PortfolioFooter />
       <ChatbotLauncher />
     </div>

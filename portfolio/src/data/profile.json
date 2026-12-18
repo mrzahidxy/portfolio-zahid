@@ -222,6 +222,7 @@
       ]
     },
     "about": {
+      "photo_url": "/image/zahid.png",
       "eyebrow_label": "About",
       "heading": "How I Work",
       "intro": "Clear communication, practical tradeoffs, and maintainable delivery guide my work.",

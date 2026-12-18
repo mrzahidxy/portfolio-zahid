@@ -1,12 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
+import HeroWebAppStack from "./HeroWebAppStack";
 import type {
   ProfileIntroContent,
   ProfilePersonalDetails,
   ProfilePreferences,
 } from "@/lib/profile-types";
-import HeroBackgroundAnimation, {
-  type HeroBackgroundColorScheme,
-} from "./common/HeroBackgroundAnimation";
 
 interface IntroProps {
   personalDetails: ProfilePersonalDetails;
@@ -14,75 +13,68 @@ interface IntroProps {
   content: ProfileIntroContent;
 }
 
-function Intro({ personalDetails, preferences, content }: IntroProps) {
-  const heroBackground = preferences.hero_background;
-  const heroBackgroundScheme: HeroBackgroundColorScheme =
-    heroBackground?.scheme === "light" || heroBackground?.scheme === "dark"
-      ? heroBackground.scheme
-      : "dark";
+export default function Intro({ personalDetails, preferences, content }: IntroProps) {
+  const available = preferences.available_for_opportunities;
+  const availability = available
+    ? content.availability_available
+    : content.availability_unavailable;
+  const headline = content.headline || personalDetails.title || personalDetails.name;
+  const lastSpace = headline.lastIndexOf(" ");
 
   return (
-    <section
-      id="intro"
-      className="relative isolate overflow-hidden scroll-mt-32 bg-slate-950 text-white sm:scroll-mt-28"
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.35),transparent_45%),radial-gradient(circle_at_80%_0%,rgba(59,130,246,0.35),transparent_35%),radial-gradient(circle_at_50%_80%,rgba(14,165,233,0.25),transparent_40%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(15,23,42,0.4)_0%,rgba(15,23,42,0.9)_50%,rgba(8,47,73,0.7)_100%)]" />
-      <HeroBackgroundAnimation
-        elementCount={heroBackground?.element_count ?? 6}
-        colorScheme={heroBackgroundScheme}
-      />
-
-      <div className="container relative flex min-h-[100dvh] max-w-6xl items-start px-4 pb-16 pt-36 sm:items-center sm:py-24 md:px-6 lg:py-24">
-        <div className="hero-entrance hero-entrance-delay-1 flex w-full justify-center lg:justify-start">
-          <div className="flex max-w-4xl flex-col items-center text-center lg:items-start lg:text-left">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-[10px] font-medium text-sky-100 ring-1 ring-white/5 backdrop-blur sm:text-[11px]">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_6px_rgba(16,185,129,0.25)] animate-pulse" />
-              {preferences.available_for_opportunities
-                ? content.availability_available
-                : content.availability_unavailable}
-            </div>
-
-            <p className="mt-7 text-[11px] tracking-[0.32em] uppercase text-sky-200/75 sm:mt-10">
-              {personalDetails.name} / {personalDetails.title}
+    <section id="intro" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-24 md:px-8 md:pt-28">
+      <div className="grid items-center gap-8 border-b border-slate-300 pb-8 lg:grid-cols-[1.18fr_1fr] lg:pb-10 dark:border-slate-700">
+        <div className="min-w-0">
+          {availability && (
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${available ? "bg-emerald-500" : "bg-slate-400"}`} />
+              {availability}
             </p>
-            <h1 className="mt-4 max-w-3xl text-[34px] font-semibold leading-[1.06] tracking-tight text-white sm:mt-6 sm:text-[52px] lg:text-[68px]">
-              {content.headline}
-            </h1>
-            <p className="mt-5 max-w-2xl text-[16px] leading-7 text-slate-200/90 sm:mt-7 sm:text-[18px] sm:leading-8">
-              {personalDetails.bio}
-            </p>
-
-            <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
-              <Link
-                href="#projects"
-                className="inline-flex h-12 w-full items-center justify-center rounded-full bg-sky-400 px-6 text-sm font-semibold text-slate-950 shadow-[0_18px_40px_rgba(56,189,248,0.28)] transition duration-200 hover:-translate-y-[2px] hover:bg-sky-300 sm:w-auto sm:min-w-[10rem]"
-              >
-                {content.primary_cta_label}
+          )}
+          <h1 className="mt-4 break-words text-[clamp(2.125rem,5vw,4.25rem)] font-bold leading-[1.05] tracking-tight">
+            {lastSpace > 0 ? (
+              <>
+                {headline.slice(0, lastSpace)}{" "}
+                <span className="text-blue-700 dark:text-cyan-400">{headline.slice(lastSpace + 1)}</span>
+              </>
+            ) : headline}
+          </h1>
+          {personalDetails.bio && (
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-700 dark:text-slate-300 sm:text-lg">{personalDetails.bio}</p>
+          )}
+          <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
+            {content.primary_cta_label && (
+              <Link href="#projects" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1645df] px-5 font-semibold text-white hover:bg-blue-800 sm:w-auto dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300">
+                {content.primary_cta_label} <span aria-hidden="true">↓</span>
               </Link>
-              <Link
-                href="#contact"
-                className="inline-flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 text-sm font-semibold text-white transition duration-200 hover:border-sky-300/60 hover:bg-white/10 hover:text-sky-100 sm:w-auto sm:min-w-[10rem]"
-              >
-                {content.secondary_cta_label}
+            )}
+            {content.secondary_cta_label && (
+              <Link href="#contact" className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">
+                {content.secondary_cta_label} <span aria-hidden="true">↗</span>
               </Link>
-            </div>
-
-            <div className="mt-9 flex flex-wrap justify-center gap-2.5 lg:justify-start">
-              {content.highlights.map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[13px] text-slate-200/90 backdrop-blur transition duration-200 hover:border-white/20 hover:bg-white/[0.08] sm:text-sm"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
+            )}
           </div>
+          {content.highlights.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {content.highlights.map((highlight, index) => (
+                <li
+                  key={`${index}-${highlight}`}
+                  className="max-w-full break-words rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-900 dark:border-cyan-900 dark:bg-cyan-950/50 dark:text-cyan-100"
+                >
+                  {highlight}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="relative hidden aspect-[5/4] lg:block">
+          {content.image_url ? (
+            <Image src={content.image_url} alt="" fill sizes="480px" unoptimized className="object-contain" />
+          ) : (
+            <HeroWebAppStack />
+          )}
         </div>
       </div>
     </section>
   );
 }
-
-export default Intro;
